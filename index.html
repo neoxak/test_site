@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фокус.Код | Системная подготовка к экзаменам</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0D0D11;
+            --surface: #1A1A24;
+            --surface-hover: #232330;
+            --text-light: #FAFAFC;
+            --text-dim: #8F90A6;
+            --accent-cyan: #00E5FF;
+            --accent-orange: #FF5252;
+            --accent-green: #00FF66;
+            --grid-line: rgba(255, 255, 255, 0.03);
+            --font-main: 'Inter', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .grid-bg {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 40px 40px; z-index: -1;
+        }
+
+        /* Навигация */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 5%; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px); position: fixed; width: 100%; top: 0; z-index: 100;
+        }
+        .logo { font-weight: 800; font-size: 24px; letter-spacing: -1px; }
+        .logo span { color: var(--accent-cyan); }
+        
+        .btn-primary {
+            background: transparent; color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan); padding: 12px 28px;
+            font-weight: 600; cursor: pointer; transition: 0.3s;
+            text-transform: uppercase; font-size: 13px; letter-spacing: 1px; border-radius: 4px;
+        }
+        .btn-primary:hover { background: var(--accent-cyan); color: var(--bg-dark); box-shadow: 0 0 20px rgba(0, 229, 255, 0.3); }
+        .btn-solid { background: var(--accent-cyan); color: var(--bg-dark); }
+        .btn-solid:hover { background: #00b3cc; }
+
+        /* Типографика секций */
+        section { padding: 120px 5%; position: relative; }
+        .section-header { text-align: center; margin-bottom: 60px; max-width: 700px; margin-inline: auto; }
+        .badge { display: inline-block; font-family: var(--font-code); color: var(--accent-orange); font-size: 12px; border: 1px solid var(--accent-orange); padding: 4px 12px; border-radius: 20px; margin-bottom: 16px; text-transform: uppercase; }
+        h2 { font-size: 3rem; font-weight: 800; line-height: 1.1; margin-bottom: 20px; }
+        .subtitle { color: var(--text-dim); font-size: 1.1rem; }
+
+        /* 1. Hero Section */
+        .hero { display: flex; min-height: 100vh; padding-top: 100px; align-items: center; }
+        .hero-text { flex: 1; padding-right: 50px; }
+        h1 { font-size: 4.5rem; font-weight: 800; line-height: 1; margin-bottom: 24px; letter-spacing: -2px; }
+        h1 .highlight { color: var(--accent-orange); }
+        .hero-text p { font-size: 1.25rem; color: var(--text-dim); margin-bottom: 40px; max-width: 550px; }
+        .trigger { border-bottom: 1px dashed rgba(255,255,255,0.4); cursor: crosshair; transition: 0.3s; }
+        .trigger[data-state="chaos"]:hover { color: var(--accent-orange); border-color: var(--accent-orange); }
+        .trigger[data-state="algo"]:hover { color: var(--accent-cyan); border-color: var(--accent-cyan); }
+        .hero-visual { flex: 1; position: relative; height: 600px; }
+        #terminal-canvas { width: 100%; height: 100%; background: var(--surface); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; box-shadow: inset 0 0 40px rgba(0,0,0,0.8); }
+
+        /* 2. Деконструкция мифов (Грид) */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+        .card { background: var(--surface); border-left: 2px solid var(--accent-orange); padding: 40px; transition: 0.3s; border-radius: 0 8px 8px 0; }
+        .card:hover { transform: translateY(-5px); border-left-color: var(--accent-cyan); background: var(--surface-hover); }
+        .card h3 { font-size: 1.4rem; margin-bottom: 12px; }
+        .card p { color: var(--text-dim); font-size: 1rem; }
+
+        /* 3. Архитектура процесса (Таймлайн) */
+        .timeline { position: relative; max-width: 800px; margin: 0 auto; }
+        .timeline::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.1); transform: translateX(-50%); }
+        .tl-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 60px; position: relative; }
+        .tl-item:nth-child(even) { flex-direction: row-reverse; }
+        .tl-content { width: 45%; background: var(--surface); padding: 30px; border-radius: 8px; position: relative; border: 1px solid rgba(255,255,255,0.05); }
+        .tl-dot { width: 16px; height: 16px; background: var(--accent-cyan); border-radius: 50%; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 10px var(--accent-cyan); }
+        .tl-item:nth-child(even) .tl-dot { background: var(--accent-orange); box-shadow: 0 0 10px var(--accent-orange); }
+        .tl-content h4 { font-family: var(--font-code); color: var(--accent-cyan); margin-bottom: 8px; font-size: 0.9rem; }
+        .tl-item:nth-child(even) .tl-content h4 { color: var(--accent-orange); }
+
+        /* 4. Телеметрия (Дашборды вместо отзывов) */
+        .telemetry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
+        .data-panel { background: var(--surface); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 30px; }
+        .data-header { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; margin-bottom: 20px; }
+        .user-id { font-family: var(--font-code); color: var(--text-dim); }
+        .delta { color: var(--accent-green); font-weight: 800; font-size: 1.2rem; }
+        .bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; margin: 10px 0 20px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--accent-cyan); width: 0; transition: width 1.5s ease-out; }
+        .data-log { font-family: var(--font-code); font-size: 0.85rem; color: var(--text-dim); background: var(--bg-dark); padding: 15px; border-radius: 4px; }
+        .data-log span { color: var(--text-light); }
+
+        /* 5. Тарифы (Конфигурация) */
+        .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .price-tier { background: var(--surface); border: 1px solid rgba(255,255,255,0.05); padding: 40px 30px; border-radius: 8px; display: flex; flex-direction: column; }
+        .price-tier.pro { border-color: var(--accent-cyan); transform: scale(1.05); box-shadow: 0 10px 40px rgba(0, 229, 255, 0.1); z-index: 2; }
+        .price-tier h3 { font-size: 1.5rem; margin-bottom: 10px; }
+        .price-value { font-size: 2.5rem; font-weight: 800; margin-bottom: 30px; }
+        .price-value span { font-size: 1rem; color: var(--text-dim); font-weight: 400; }
+        .tier-features { list-style: none; margin-bottom: 40px; flex-grow: 1; }
+        .tier-features li { margin-bottom: 12px; color: var(--text-dim); display: flex; align-items: flex-start; }
+        .tier-features li::before { content: '>'; color: var(--accent-cyan); font-family: var(--font-code); margin-right: 10px; font-weight: bold; }
+
+        /* 6. FAQ (Консоль) */
+        .faq-container { max-width: 800px; margin: 0 auto; background: var(--surface); border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
+        .faq-item { border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .faq-item:last-child { border-bottom: none; }
+        .faq-q { width: 100%; text-align: left; background: none; border: none; color: var(--text-light); font-size: 1.1rem; font-weight: 600; padding: 24px 30px; cursor: pointer; display: flex; justify-content: space-between; }
+        .faq-q::after { content: '+'; color: var(--accent-cyan); font-family: var(--font-code); }
+        .faq-a { padding: 0 30px; max-height: 0; overflow: hidden; transition: 0.3s; color: var(--text-dim); }
+        .faq-item.active .faq-a { padding-bottom: 24px; max-height: 200px; }
+        .faq-item.active .faq-q::after { content: '-'; color: var(--accent-orange); }
+
+        /* 7. Терминальный CTA */
+        .cta-section { text-align: center; background: linear-gradient(0deg, var(--surface) 0%, transparent 100%); padding-bottom: 150px; }
+        .cta-console { display: inline-block; background: var(--bg-dark); border: 1px solid var(--accent-cyan); padding: 30px 60px; border-radius: 8px; margin-top: 40px; box-shadow: 0 0 30px rgba(0, 229, 255, 0.15); }
+        .cta-console p { font-family: var(--font-code); margin-bottom: 20px; color: var(--accent-cyan); }
+        .cursor { display: inline-block; width: 10px; height: 1.2em; background: var(--accent-cyan); vertical-align: middle; animation: blink 1s step-end infinite; }
+        
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        @media (max-width: 900px) {
+            .hero, .pricing-grid, .tl-item { flex-direction: column; }
+            .hero-visual { width: 100%; height: 400px; margin-top: 40px; }
+            .tl-item, .tl-item:nth-child(even) { flex-direction: column; align-items: flex-start; text-align: left; }
+            .timeline::before { left: 20px; }
+            .tl-dot { left: 20px !important; }
+            .tl-content { width: calc(100% - 50px); margin-left: 50px; }
+            h1 { font-size: 3rem; }
+            h2 { font-size: 2.2rem; }
+            .price-tier.pro { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+
+    <nav>
+        <div class="logo">Фокус<span>.Код</span></div>
+        <button class="btn-primary">Вход в систему</button>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-text">
+            <span class="badge">Системная подготовка</span>
+            <h1>Отсеки лишнее.<br><span class="highlight">Оставь баллы.</span></h1>
+            <p>Мы трансформируем <span class="trigger" data-state="chaos">хаос предэкзаменационной паники</span> в <span class="trigger" data-state="algo">точный алгоритм</span>. Хирургическая ликвидация пробелов, сжатие теории и тренировка выносливости.</p>
+            <button class="btn-primary btn-solid">Запустить диагностику</button>
+        </div>
+        <div class="hero-visual">
+            <canvas id="terminal-canvas"></canvas>
+        </div>
+    </section>
+
+    <section id="myths">
+        <div class="section-header">
+            <span class="badge">Баг-репорт</span>
+            <h2>Иллюзия учебы крадет время</h2>
+            <p class="subtitle">Перечитывание конспектов создает ложное чувство знания, которое рушится на первом сложном вопросе. Мы меняем механику подготовки.</p>
+        </div>
+        <div class="cards-grid">
+            <div class="card">
+                <h3>Вместо чтения — извлечение</h3>
+                <p>Мы используем интервальное повторение. Мозг вынужден генерировать ответ, а не просто узнавать текст.</p>
+            </div>
+            <div class="card">
+                <h3>Вместо всего подряд — вес темы</h3>
+                <p>Мы учим то, что дает 80% результата за 20% времени. Хирургический фокус на дорогих баллах.</p>
+            </div>
+            <div class="card">
+                <h3>Вместо страха — симуляция</h3>
+                <p>Тренируем мозг работать в условиях ограниченного времени. Жесткие тайминги и карантин ошибок.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="architecture">
+        <div class="section-header">
+            <span class="badge">Алгоритм</span>
+            <h2>Инженерия подготовки</h2>
+            <p class="subtitle">Замкнутый цикл непрерывного улучшения. Вы просто идете по графу зависимостей.</p>
+        </div>
+        <div class="timeline">
+            <div class="tl-item">
+                <div class="tl-dot"></div>
+                <div class="tl-content">
+                    <h4>ETL-01 / Нулевой километр</h4>
+                    <h3>Глубинная диагностика</h3>
+                    <p>Мы строим Тепловую карту знаний. Красные зоны — критические уязвимости. Зеленые — закрепленный актив.</p>
+                </div>
+            </div>
+            <div class="tl-item">
+                <div class="tl-dot"></div>
+                <div class="tl-content">
+                    <h4>ETL-02 / Когнитивная сортировка</h4>
+                    <h3>Приоритизация целей</h3>
+                    <p>Алгоритм сопоставляет карту с весом заданий на экзамене. Начинаем с зон, которые стоят дороже всего в баллах.</p>
+                </div>
+            </div>
+            <div class="tl-item">
+                <div class="tl-dot"></div>
+                <div class="tl-content">
+                    <h4>ETL-03 / Изоляция и отработка</h4>
+                    <h3>Активное воспроизведение</h3>
+                    <p>Теория подается квантами. Практика идет по принципу Active Recall — мозг генерирует нейронные связи под нагрузкой.</p>
+                </div>
+            </div>
+            <div class="tl-item">
+                <div class="tl-dot"></div>
+                <div class="tl-content">
+                    <h4>ETL-04 / Карантин ошибок</h4>
+                    <h3>Журнал уязвимостей</h3>
+                    <p>Любая ошибка изолируется. Вы не идете дальше, пока не решите 3 аналогичных задания без единого сбоя.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="telemetry">
+        <div class="section-header">
+            <span class="badge">Аналитика</span>
+            <h2>Цифры не испытывают стресса</h2>
+            <p class="subtitle">Телеметрия успеха наших студентов. Реальные данные вместо эмоциональных отзывов.</p>
+        </div>
+        <div class="telemetry-grid">
+            <div class="data-panel" data-fill="82">
+                <div class="data-header">
+                    <div class="user-id">Session_ID: 4092 // Математика</div>
+                    <div class="delta">Δ +37 баллов</div>
+                </div>
+                <div class="bar-bg"><div class="bar-fill"></div></div>
+                <div class="data-log">
+                    > Старт: <span>45 баллов</span><br>
+                    > Уязвимость: <span>Стереометрия, Тригонометрия</span><br>
+                    > Изоляция: <span>4 недели</span><br>
+                    > Релиз: <span>82 балла (Экзамен)</span>
+                </div>
+            </div>
+            <div class="data-panel" data-fill="91">
+                <div class="data-header">
+                    <div class="user-id">Session_ID: 5118 // Физика</div>
+                    <div class="delta">Δ +42 балла</div>
+                </div>
+                <div class="bar-bg"><div class="bar-fill"></div></div>
+                <div class="data-log">
+                    > Старт: <span>49 баллов</span><br>
+                    > Уязвимость: <span>Оптика, Кинематика</span><br>
+                    > Изоляция: <span>6 недель</span><br>
+                    > Релиз: <span>91 балл (Экзамен)</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing">
+        <div class="section-header">
+            <span class="badge">Доступ</span>
+            <h2>Конфигурация системы</h2>
+            <p class="subtitle">Выберите уровень доступа к алгоритмам Фокус.Код.</p>
+        </div>
+        <div class="pricing-grid">
+            <div class="price-tier">
+                <h3>Автономный</h3>
+                <div class="price-value">₽3,900<span>/мес</span></div>
+                <ul class="tier-features">
+                    <li>Доступ к платформе и базе</li>
+                    <li>Автоматическая проверка</li>
+                    <li>Генератор вариантов</li>
+                    <li>Журнал ошибок (ИИ)</li>
+                </ul>
+                <button class="btn-primary">Выбрать</button>
+            </div>
+            <div class="price-tier pro">
+                <span class="badge" style="width: max-content; background: rgba(0, 229, 255, 0.1);">Рекомендуемый</span>
+                <h3>С наставником</h3>
+                <div class="price-value">₽7,500<span>/мес</span></div>
+                <ul class="tier-features">
+                    <li>Всё из Автономного</li>
+                    <li>Еженедельный код-ревью (разбор)</li>
+                    <li>Личный Telegram-трекер</li>
+                    <li>Апелляционная поддержка</li>
+                </ul>
+                <button class="btn-primary btn-solid">Активировать</button>
+            </div>
+            <div class="price-tier">
+                <h3>Хардкор-интенсив</h3>
+                <div class="price-value">₽15,000<span>/курс</span></div>
+                <ul class="tier-features">
+                    <li>Сжатый курс (за месяц до)</li>
+                    <li>Ежедневные стресс-симуляции</li>
+                    <li>Психологическая накачка</li>
+                    <li>Приоритет 24/7</li>
+                </ul>
+                <button class="btn-primary">Выбрать</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq">
+        <div class="section-header">
+            <span class="badge">База знаний</span>
+            <h2>FAQ.doc</h2>
+        </div>
+        <div class="faq-container">
+            <div class="faq-item">
+                <button class="faq-q">Что если я гуманитарий, а система выглядит как для программистов?</button>
+                <div class="faq-a"><p>Система — это лишь метафора порядка. Независимо от того, сдаете вы литературу или информатику, ваш мозг лучше усваивает структурированную информацию. Мы убрали "воду" из процесса подготовки.</p></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-q">Как работает гарантия результата?</button>
+                <div class="faq-a"><p>Математически. Если вы закрыли 100% красных зон в дашборде на зеленом уровне, вы физически не можете сдать ниже расчетного балла. Если это происходит при выполнении всех KPI — мы возвращаем деньги.</p></div>
+            </div>
+            <div class="faq-item">
+                <button class="faq-q">Родители смогут следить за прогрессом?</button>
+                <div class="faq-a"><p>Да. У родителей есть доступ к "Read-Only" дашборду. Никаких субъективных оценок от репетитора в духе "он молодец". Только графики: решено задач, время в системе, динамика пробников.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <h2>Хватит читать конспекты.</h2>
+        <p class="subtitle">Пора взломать экзамен.</p>
+        <div class="cta-console">
+            <p>> init_focus_protocol --user new <span class="cursor"></span></p>
+            <button class="btn-primary btn-solid" style="width: 100%; margin-top: 10px;">Запустить диагностику (Free)</button>
+        </div>
+    </section>
+
+    <script>
+        // 1. Анимация прогресс-баров при скролле
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const fill = entry.target.querySelector('.bar-fill');
+                    const targetWidth = entry.target.getAttribute('data-fill');
+                    fill.style.width = targetWidth + '%';
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.data-panel').forEach(panel => {
+            observer.observe(panel);
+        });
+
+        // 2. Аккордеон FAQ
+        document.querySelectorAll('.faq-q').forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.parentElement;
+                const isActive = item.classList.contains('active');
+                
+                // Закрываем все
+                document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('active'));
+                
+                // Открываем кликнутый, если он не был открыт
+                if (!isActive) item.classList.add('active');
+            });
+        });
+
+        // 3. Canvas Интерактив (из предыдущего ответа)
+        const canvas = document.getElementById('terminal-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.parentElement.clientWidth;
+            height = canvas.parentElement.clientHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let currentState = 'idle';
+        const particles = [];
+        const numParticles = 120;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width; this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 2; this.vy = (Math.random() - 0.5) * 2;
+                this.targetX = this.x; this.targetY = this.y;
+                this.color = '#8F90A6'; this.size = Math.random() * 2 + 1;
+                this.index = particles.length;
+            }
+
+            update() {
+                if (currentState === 'chaos') {
+                    this.x += this.vx * 4 + (Math.random() - 0.5) * 6;
+                    this.y += this.vy * 4 + (Math.random() - 0.5) * 6;
+                    this.color = Math.random() > 0.4 ? '#FF5252' : '#FAFAFC';
+                    if(this.x < 0 || this.x > width) this.vx *= -1;
+                    if(this.y < 0 || this.y > height) this.vy *= -1;
+                } else if (currentState === 'algo') {
+                    const columns = 15; const colWidth = width / columns;
+                    const col = this.index % columns;
+                    this.targetX = col * colWidth + colWidth/2;
+                    const normalizedX = col / columns;
+                    this.targetY = height - (Math.pow(normalizedX, 1.5) * height * 0.7) - 40;
+                    this.x += (this.targetX - this.x) * 0.08;
+                    this.y += (this.targetY - this.y) * 0.08;
+                    this.color = '#00E5FF';
+                } else {
+                    this.x += this.vx * 0.3; this.y += this.vy * 0.3;
+                    this.color = 'rgba(143, 144, 166, 0.4)';
+                    if(this.x < 0) this.x = width; if(this.x > width) this.x = 0;
+                    if(this.y < 0) this.y = height; if(this.y > height) this.y = 0;
+                }
+            }
+            draw() {
+                ctx.fillStyle = this.color; ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < numParticles; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            if (currentState === 'algo') {
+                ctx.beginPath(); ctx.strokeStyle = 'rgba(0, 229, 255, 0.15)'; ctx.lineWidth = 1;
+                for(let i=0; i<particles.length - 1; i++) {
+                    if(Math.abs(particles[i].x - particles[i+1].x) < width/4) {
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[i+1].x, particles[i+1].y);
+                    }
+                }
+                ctx.stroke();
+            }
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        document.querySelectorAll('.trigger').forEach(trigger => {
+            trigger.addEventListener('mouseenter', (e) => currentState = e.target.getAttribute('data-state'));
+            trigger.addEventListener('mouseleave', () => currentState = 'idle');
+        });
+    </script>
+</body>
+</html>
