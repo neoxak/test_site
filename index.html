@@ -42,6 +42,7 @@
             display: flex; justify-content: space-between; align-items: center;
             padding: 20px 5%; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(12px); position: fixed; width: 100%; top: 0; z-index: 100;
+            transition: opacity 0.5s;
         }
         .logo { font-weight: 800; font-size: 24px; letter-spacing: -1px; }
         .logo span { color: var(--accent-cyan); }
@@ -55,6 +56,12 @@
         .btn-primary:hover { background: var(--accent-cyan); color: var(--bg-dark); box-shadow: 0 0 20px rgba(0, 229, 255, 0.3); }
         .btn-solid { background: var(--accent-cyan); color: var(--bg-dark); }
         .btn-solid:hover { background: #00b3cc; }
+
+        /* Контейнер основного контента (для скрытия при запуске терминала) */
+        #main-content { transition: opacity 0.5s ease, filter 0.5s ease; }
+        body.terminal-active #main-content, body.terminal-active nav {
+            opacity: 0; pointer-events: none; filter: blur(10px);
+        }
 
         /* Типографика секций */
         section { padding: 120px 5%; position: relative; }
@@ -93,7 +100,7 @@
         .tl-content h4 { font-family: var(--font-code); color: var(--accent-cyan); margin-bottom: 8px; font-size: 0.9rem; }
         .tl-item:nth-child(even) .tl-content h4 { color: var(--accent-orange); }
 
-        /* 4. Телеметрия (Дашборды вместо отзывов) */
+        /* 4. Телеметрия (Дашборды) */
         .telemetry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
         .data-panel { background: var(--surface); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 30px; }
         .data-header { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; margin-bottom: 20px; }
@@ -104,18 +111,7 @@
         .data-log { font-family: var(--font-code); font-size: 0.85rem; color: var(--text-dim); background: var(--bg-dark); padding: 15px; border-radius: 4px; }
         .data-log span { color: var(--text-light); }
 
-        /* 5. Тарифы (Конфигурация) */
-        .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-        .price-tier { background: var(--surface); border: 1px solid rgba(255,255,255,0.05); padding: 40px 30px; border-radius: 8px; display: flex; flex-direction: column; }
-        .price-tier.pro { border-color: var(--accent-cyan); transform: scale(1.05); box-shadow: 0 10px 40px rgba(0, 229, 255, 0.1); z-index: 2; }
-        .price-tier h3 { font-size: 1.5rem; margin-bottom: 10px; }
-        .price-value { font-size: 2.5rem; font-weight: 800; margin-bottom: 30px; }
-        .price-value span { font-size: 1rem; color: var(--text-dim); font-weight: 400; }
-        .tier-features { list-style: none; margin-bottom: 40px; flex-grow: 1; }
-        .tier-features li { margin-bottom: 12px; color: var(--text-dim); display: flex; align-items: flex-start; }
-        .tier-features li::before { content: '>'; color: var(--accent-cyan); font-family: var(--font-code); margin-right: 10px; font-weight: bold; }
-
-        /* 6. FAQ (Консоль) */
+        /* 5. FAQ (Консоль) */
         .faq-container { max-width: 800px; margin: 0 auto; background: var(--surface); border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
         .faq-item { border-bottom: 1px solid rgba(255,255,255,0.05); }
         .faq-item:last-child { border-bottom: none; }
@@ -125,16 +121,38 @@
         .faq-item.active .faq-a { padding-bottom: 24px; max-height: 200px; }
         .faq-item.active .faq-q::after { content: '-'; color: var(--accent-orange); }
 
-        /* 7. Терминальный CTA */
+        /* 6. Терминальный CTA */
         .cta-section { text-align: center; background: linear-gradient(0deg, var(--surface) 0%, transparent 100%); padding-bottom: 150px; }
         .cta-console { display: inline-block; background: var(--bg-dark); border: 1px solid var(--accent-cyan); padding: 30px 60px; border-radius: 8px; margin-top: 40px; box-shadow: 0 0 30px rgba(0, 229, 255, 0.15); }
         .cta-console p { font-family: var(--font-code); margin-bottom: 20px; color: var(--accent-cyan); }
-        .cursor { display: inline-block; width: 10px; height: 1.2em; background: var(--accent-cyan); vertical-align: middle; animation: blink 1s step-end infinite; }
         
+        /* TERMINAL ONBOARDING OVERLAY */
+        #terminal-overlay {
+            position: fixed; inset: 0; background: rgba(13, 13, 17, 0.95);
+            z-index: 9999; display: flex; flex-direction: column;
+            padding: 5% 10%; font-family: var(--font-code); color: var(--accent-cyan);
+            opacity: 0; pointer-events: none; transition: opacity 0.5s ease;
+        }
+        body.terminal-active #terminal-overlay { opacity: 1; pointer-events: auto; }
+        
+        #term-output { flex: 1; overflow-y: auto; white-space: pre-wrap; font-size: 1.1rem; line-height: 1.5; margin-bottom: 20px; text-shadow: 0 0 5px rgba(0, 229, 255, 0.5); }
+        .term-sys { color: var(--accent-cyan); }
+        .term-usr { color: var(--text-light); }
+        .term-err { color: var(--accent-orange); }
+        
+        #term-input-line { display: flex; align-items: center; font-size: 1.1rem; }
+        #term-prompt { margin-right: 10px; }
+        #term-input { 
+            background: transparent; border: none; color: var(--text-light); 
+            font-family: var(--font-code); font-size: 1.1rem; flex: 1; outline: none; 
+            text-shadow: 0 0 5px rgba(250, 250, 252, 0.5);
+        }
+        
+        .cursor-blink { display: inline-block; width: 10px; height: 1.2em; background: var(--accent-cyan); vertical-align: middle; animation: blink 1s step-end infinite; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
         @media (max-width: 900px) {
-            .hero, .pricing-grid, .tl-item { flex-direction: column; }
+            .hero, .tl-item { flex-direction: column; }
             .hero-visual { width: 100%; height: 400px; margin-top: 40px; }
             .tl-item, .tl-item:nth-child(even) { flex-direction: column; align-items: flex-start; text-align: left; }
             .timeline::before { left: 20px; }
@@ -142,7 +160,7 @@
             .tl-content { width: calc(100% - 50px); margin-left: 50px; }
             h1 { font-size: 3rem; }
             h2 { font-size: 2.2rem; }
-            .price-tier.pro { transform: scale(1); }
+            #terminal-overlay { padding: 10% 5%; }
         }
     </style>
 </head>
@@ -151,197 +169,163 @@
 
     <nav>
         <div class="logo">Фокус<span>.Код</span></div>
-        <button class="btn-primary">Вход в систему</button>
+        <button class="btn-primary init-terminal">Вход в систему</button>
     </nav>
 
-    <section class="hero">
-        <div class="hero-text">
-            <span class="badge">Системная подготовка</span>
-            <h1>Отсеки лишнее.<br><span class="highlight">Оставь баллы.</span></h1>
-            <p>Мы трансформируем <span class="trigger" data-state="chaos">хаос предэкзаменационной паники</span> в <span class="trigger" data-state="algo">точный алгоритм</span>. Хирургическая ликвидация пробелов, сжатие теории и тренировка выносливости.</p>
-            <button class="btn-primary btn-solid">Запустить диагностику</button>
-        </div>
-        <div class="hero-visual">
-            <canvas id="terminal-canvas"></canvas>
-        </div>
-    </section>
+    <div id="main-content">
+        <section class="hero">
+            <div class="hero-text">
+                <span class="badge">Системная подготовка</span>
+                <h1>Отсеки лишнее.<br><span class="highlight">Оставь баллы.</span></h1>
+                <p>Мы трансформируем <span class="trigger" data-state="chaos">хаос предэкзаменационной паники</span> в <span class="trigger" data-state="algo">точный алгоритм</span>. Хирургическая ликвидация пробелов, сжатие теории и тренировка выносливости.</p>
+                <button class="btn-primary btn-solid init-terminal">Запустить диагностику</button>
+            </div>
+            <div class="hero-visual">
+                <canvas id="terminal-canvas"></canvas>
+            </div>
+        </section>
 
-    <section id="myths">
-        <div class="section-header">
-            <span class="badge">Баг-репорт</span>
-            <h2>Иллюзия учебы крадет время</h2>
-            <p class="subtitle">Перечитывание конспектов создает ложное чувство знания, которое рушится на первом сложном вопросе. Мы меняем механику подготовки.</p>
-        </div>
-        <div class="cards-grid">
-            <div class="card">
-                <h3>Вместо чтения — извлечение</h3>
-                <p>Мы используем интервальное повторение. Мозг вынужден генерировать ответ, а не просто узнавать текст.</p>
+        <section id="myths">
+            <div class="section-header">
+                <span class="badge">Баг-репорт</span>
+                <h2>Иллюзия учебы крадет время</h2>
+                <p class="subtitle">Перечитывание конспектов создает ложное чувство знания, которое рушится на первом сложном вопросе. Мы меняем механику подготовки.</p>
             </div>
-            <div class="card">
-                <h3>Вместо всего подряд — вес темы</h3>
-                <p>Мы учим то, что дает 80% результата за 20% времени. Хирургический фокус на дорогих баллах.</p>
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>Вместо чтения — извлечение</h3>
+                    <p>Мы используем интервальное повторение. Мозг вынужден генерировать ответ, а не просто узнавать текст.</p>
+                </div>
+                <div class="card">
+                    <h3>Вместо всего подряд — вес темы</h3>
+                    <p>Мы учим то, что дает 80% результата за 20% времени. Хирургический фокус на дорогих баллах.</p>
+                </div>
+                <div class="card">
+                    <h3>Вместо страха — симуляция</h3>
+                    <p>Тренируем мозг работать в условиях ограниченного времени. Жесткие тайминги и карантин ошибок.</p>
+                </div>
             </div>
-            <div class="card">
-                <h3>Вместо страха — симуляция</h3>
-                <p>Тренируем мозг работать в условиях ограниченного времени. Жесткие тайминги и карантин ошибок.</p>
-            </div>
-        </div>
-    </section>
+        </section>
 
-    <section id="architecture">
-        <div class="section-header">
-            <span class="badge">Алгоритм</span>
-            <h2>Инженерия подготовки</h2>
-            <p class="subtitle">Замкнутый цикл непрерывного улучшения. Вы просто идете по графу зависимостей.</p>
-        </div>
-        <div class="timeline">
-            <div class="tl-item">
-                <div class="tl-dot"></div>
-                <div class="tl-content">
-                    <h4>ETL-01 / Нулевой километр</h4>
-                    <h3>Глубинная диагностика</h3>
-                    <p>Мы строим Тепловую карту знаний. Красные зоны — критические уязвимости. Зеленые — закрепленный актив.</p>
+        <section id="architecture">
+            <div class="section-header">
+                <span class="badge">Алгоритм</span>
+                <h2>Инженерия подготовки</h2>
+                <p class="subtitle">Замкнутый цикл непрерывного улучшения. Вы просто идете по графу зависимостей.</p>
+            </div>
+            <div class="timeline">
+                <div class="tl-item">
+                    <div class="tl-dot"></div>
+                    <div class="tl-content">
+                        <h4>ETL-01 / Нулевой километр</h4>
+                        <h3>Глубинная диагностика</h3>
+                        <p>Мы строим Тепловую карту знаний. Красные зоны — критические уязвимости. Зеленые — закрепленный актив.</p>
+                    </div>
+                </div>
+                <div class="tl-item">
+                    <div class="tl-dot"></div>
+                    <div class="tl-content">
+                        <h4>ETL-02 / Когнитивная сортировка</h4>
+                        <h3>Приоритизация целей</h3>
+                        <p>Алгоритм сопоставляет карту с весом заданий на экзамене. Начинаем с зон, которые стоят дороже всего в баллах.</p>
+                    </div>
+                </div>
+                <div class="tl-item">
+                    <div class="tl-dot"></div>
+                    <div class="tl-content">
+                        <h4>ETL-03 / Изоляция и отработка</h4>
+                        <h3>Активное воспроизведение</h3>
+                        <p>Теория подается квантами. Практика идет по принципу Active Recall — мозг генерирует нейронные связи под нагрузкой.</p>
+                    </div>
+                </div>
+                <div class="tl-item">
+                    <div class="tl-dot"></div>
+                    <div class="tl-content">
+                        <h4>ETL-04 / Карантин ошибок</h4>
+                        <h3>Журнал уязвимостей</h3>
+                        <p>Любая ошибка изолируется. Вы не идете дальше, пока не решите 3 аналогичных задания без единого сбоя.</p>
+                    </div>
                 </div>
             </div>
-            <div class="tl-item">
-                <div class="tl-dot"></div>
-                <div class="tl-content">
-                    <h4>ETL-02 / Когнитивная сортировка</h4>
-                    <h3>Приоритизация целей</h3>
-                    <p>Алгоритм сопоставляет карту с весом заданий на экзамене. Начинаем с зон, которые стоят дороже всего в баллах.</p>
-                </div>
-            </div>
-            <div class="tl-item">
-                <div class="tl-dot"></div>
-                <div class="tl-content">
-                    <h4>ETL-03 / Изоляция и отработка</h4>
-                    <h3>Активное воспроизведение</h3>
-                    <p>Теория подается квантами. Практика идет по принципу Active Recall — мозг генерирует нейронные связи под нагрузкой.</p>
-                </div>
-            </div>
-            <div class="tl-item">
-                <div class="tl-dot"></div>
-                <div class="tl-content">
-                    <h4>ETL-04 / Карантин ошибок</h4>
-                    <h3>Журнал уязвимостей</h3>
-                    <p>Любая ошибка изолируется. Вы не идете дальше, пока не решите 3 аналогичных задания без единого сбоя.</p>
-                </div>
-            </div>
-        </div>
-    </section>
+        </section>
 
-    <section id="telemetry">
-        <div class="section-header">
-            <span class="badge">Аналитика</span>
-            <h2>Цифры не испытывают стресса</h2>
-            <p class="subtitle">Телеметрия успеха наших студентов. Реальные данные вместо эмоциональных отзывов.</p>
-        </div>
-        <div class="telemetry-grid">
-            <div class="data-panel" data-fill="82">
-                <div class="data-header">
-                    <div class="user-id">Session_ID: 4092 // Математика</div>
-                    <div class="delta">Δ +37 баллов</div>
+        <section id="telemetry">
+            <div class="section-header">
+                <span class="badge">Аналитика</span>
+                <h2>Цифры не испытывают стресса</h2>
+                <p class="subtitle">Телеметрия успеха наших студентов. Реальные данные вместо эмоциональных отзывов.</p>
+            </div>
+            <div class="telemetry-grid">
+                <div class="data-panel" data-fill="82">
+                    <div class="data-header">
+                        <div class="user-id">Session_ID: 4092 // Математика</div>
+                        <div class="delta">Δ +37 баллов</div>
+                    </div>
+                    <div class="bar-bg"><div class="bar-fill"></div></div>
+                    <div class="data-log">
+                        > Старт: <span>45 баллов</span><br>
+                        > Уязвимость: <span>Стереометрия, Тригонометрия</span><br>
+                        > Изоляция: <span>4 недели</span><br>
+                        > Релиз: <span>82 балла (Экзамен)</span>
+                    </div>
                 </div>
-                <div class="bar-bg"><div class="bar-fill"></div></div>
-                <div class="data-log">
-                    > Старт: <span>45 баллов</span><br>
-                    > Уязвимость: <span>Стереометрия, Тригонометрия</span><br>
-                    > Изоляция: <span>4 недели</span><br>
-                    > Релиз: <span>82 балла (Экзамен)</span>
+                <div class="data-panel" data-fill="91">
+                    <div class="data-header">
+                        <div class="user-id">Session_ID: 5118 // Физика</div>
+                        <div class="delta">Δ +42 балла</div>
+                    </div>
+                    <div class="bar-bg"><div class="bar-fill"></div></div>
+                    <div class="data-log">
+                        > Старт: <span>49 баллов</span><br>
+                        > Уязвимость: <span>Оптика, Кинематика</span><br>
+                        > Изоляция: <span>6 недель</span><br>
+                        > Релиз: <span>91 балл (Экзамен)</span>
+                    </div>
                 </div>
             </div>
-            <div class="data-panel" data-fill="91">
-                <div class="data-header">
-                    <div class="user-id">Session_ID: 5118 // Физика</div>
-                    <div class="delta">Δ +42 балла</div>
-                </div>
-                <div class="bar-bg"><div class="bar-fill"></div></div>
-                <div class="data-log">
-                    > Старт: <span>49 баллов</span><br>
-                    > Уязвимость: <span>Оптика, Кинематика</span><br>
-                    > Изоляция: <span>6 недель</span><br>
-                    > Релиз: <span>91 балл (Экзамен)</span>
-                </div>
-            </div>
-        </div>
-    </section>
+        </section>
 
-    <section id="pricing">
-        <div class="section-header">
-            <span class="badge">Доступ</span>
-            <h2>Конфигурация системы</h2>
-            <p class="subtitle">Выберите уровень доступа к алгоритмам Фокус.Код.</p>
-        </div>
-        <div class="pricing-grid">
-            <div class="price-tier">
-                <h3>Автономный</h3>
-                <div class="price-value">₽3,900<span>/мес</span></div>
-                <ul class="tier-features">
-                    <li>Доступ к платформе и базе</li>
-                    <li>Автоматическая проверка</li>
-                    <li>Генератор вариантов</li>
-                    <li>Журнал ошибок (ИИ)</li>
-                </ul>
-                <button class="btn-primary">Выбрать</button>
+        <section id="faq">
+            <div class="section-header">
+                <span class="badge">База знаний</span>
+                <h2>FAQ.doc</h2>
             </div>
-            <div class="price-tier pro">
-                <span class="badge" style="width: max-content; background: rgba(0, 229, 255, 0.1);">Рекомендуемый</span>
-                <h3>С наставником</h3>
-                <div class="price-value">₽7,500<span>/мес</span></div>
-                <ul class="tier-features">
-                    <li>Всё из Автономного</li>
-                    <li>Еженедельный код-ревью (разбор)</li>
-                    <li>Личный Telegram-трекер</li>
-                    <li>Апелляционная поддержка</li>
-                </ul>
-                <button class="btn-primary btn-solid">Активировать</button>
+            <div class="faq-container">
+                <div class="faq-item">
+                    <button class="faq-q">Что если я гуманитарий, а система выглядит как для программистов?</button>
+                    <div class="faq-a"><p>Система — это лишь метафора порядка. Независимо от того, сдаете вы литературу или информатику, ваш мозг лучше усваивает структурированную информацию. Мы убрали "воду" из процесса подготовки.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-q">Как работает гарантия результата?</button>
+                    <div class="faq-a"><p>Математически. Если вы закрыли 100% красных зон в дашборде на зеленом уровне, вы физически не можете сдать ниже расчетного балла. Если это происходит при выполнении всех KPI — мы возвращаем деньги.</p></div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-q">Родители смогут следить за прогрессом?</button>
+                    <div class="faq-a"><p>Да. У родителей есть доступ к "Read-Only" дашборду. Никаких субъективных оценок от репетитора в духе "он молодец". Только графики: решено задач, время в системе, динамика пробников.</p></div>
+                </div>
             </div>
-            <div class="price-tier">
-                <h3>Хардкор-интенсив</h3>
-                <div class="price-value">₽15,000<span>/курс</span></div>
-                <ul class="tier-features">
-                    <li>Сжатый курс (за месяц до)</li>
-                    <li>Ежедневные стресс-симуляции</li>
-                    <li>Психологическая накачка</li>
-                    <li>Приоритет 24/7</li>
-                </ul>
-                <button class="btn-primary">Выбрать</button>
-            </div>
-        </div>
-    </section>
+        </section>
 
-    <section id="faq">
-        <div class="section-header">
-            <span class="badge">База знаний</span>
-            <h2>FAQ.doc</h2>
-        </div>
-        <div class="faq-container">
-            <div class="faq-item">
-                <button class="faq-q">Что если я гуманитарий, а система выглядит как для программистов?</button>
-                <div class="faq-a"><p>Система — это лишь метафора порядка. Независимо от того, сдаете вы литературу или информатику, ваш мозг лучше усваивает структурированную информацию. Мы убрали "воду" из процесса подготовки.</p></div>
+        <section class="cta-section">
+            <h2>Хватит читать конспекты.</h2>
+            <p class="subtitle">Пора взломать экзамен.</p>
+            <div class="cta-console">
+                <p>> init_focus_protocol --user new <span class="cursor-blink"></span></p>
+                <button class="btn-primary btn-solid init-terminal" style="width: 100%; margin-top: 10px;">Запустить терминал</button>
             </div>
-            <div class="faq-item">
-                <button class="faq-q">Как работает гарантия результата?</button>
-                <div class="faq-a"><p>Математически. Если вы закрыли 100% красных зон в дашборде на зеленом уровне, вы физически не можете сдать ниже расчетного балла. Если это происходит при выполнении всех KPI — мы возвращаем деньги.</p></div>
-            </div>
-            <div class="faq-item">
-                <button class="faq-q">Родители смогут следить за прогрессом?</button>
-                <div class="faq-a"><p>Да. У родителей есть доступ к "Read-Only" дашборду. Никаких субъективных оценок от репетитора в духе "он молодец". Только графики: решено задач, время в системе, динамика пробников.</p></div>
-            </div>
-        </div>
-    </section>
+        </section>
+    </div>
 
-    <section class="cta-section">
-        <h2>Хватит читать конспекты.</h2>
-        <p class="subtitle">Пора взломать экзамен.</p>
-        <div class="cta-console">
-            <p>> init_focus_protocol --user new <span class="cursor"></span></p>
-            <button class="btn-primary btn-solid" style="width: 100%; margin-top: 10px;">Запустить диагностику (Free)</button>
+    <div id="terminal-overlay">
+        <div id="term-output"></div>
+        <div id="term-input-line">
+            <span id="term-prompt">USR:~$</span>
+            <input type="text" id="term-input" autocomplete="off" spellcheck="false" autofocus>
         </div>
-    </section>
+    </div>
 
     <script>
-        // 1. Анимация прогресс-баров при скролле
+        // --- 1. АНИМАЦИИ ПРОГРЕСС-БАРОВ И FAQ ---
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -351,82 +335,33 @@
                 }
             });
         }, { threshold: 0.5 });
+        document.querySelectorAll('.data-panel').forEach(panel => observer.observe(panel));
 
-        document.querySelectorAll('.data-panel').forEach(panel => {
-            observer.observe(panel);
-        });
-
-        // 2. Аккордеон FAQ
         document.querySelectorAll('.faq-q').forEach(button => {
             button.addEventListener('click', () => {
                 const item = button.parentElement;
                 const isActive = item.classList.contains('active');
-                
-                // Закрываем все
                 document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('active'));
-                
-                // Открываем кликнутый, если он не был открыт
                 if (!isActive) item.classList.add('active');
             });
         });
 
-        // 3. Canvas Интерактив (из предыдущего ответа)
+        // --- 2. ИНТЕРАКТИВНЫЙ CANVAS ---
         const canvas = document.getElementById('terminal-canvas');
         const ctx = canvas.getContext('2d');
         let width, height;
-
         function resize() {
-            width = canvas.parentElement.clientWidth;
-            height = canvas.parentElement.clientHeight;
-            canvas.width = width;
-            canvas.height = height;
+            width = canvas.parentElement.clientWidth; height = canvas.parentElement.clientHeight;
+            canvas.width = width; canvas.height = height;
         }
-        window.addEventListener('resize', resize);
-        resize();
+        window.addEventListener('resize', resize); resize();
 
         let currentState = 'idle';
-        const particles = [];
-        const numParticles = 120;
-
-        class Particle {
-            constructor() {
-                this.x = Math.random() * width; this.y = Math.random() * height;
-                this.vx = (Math.random() - 0.5) * 2; this.vy = (Math.random() - 0.5) * 2;
-                this.targetX = this.x; this.targetY = this.y;
-                this.color = '#8F90A6'; this.size = Math.random() * 2 + 1;
-                this.index = particles.length;
-            }
-
-            update() {
-                if (currentState === 'chaos') {
-                    this.x += this.vx * 4 + (Math.random() - 0.5) * 6;
-                    this.y += this.vy * 4 + (Math.random() - 0.5) * 6;
-                    this.color = Math.random() > 0.4 ? '#FF5252' : '#FAFAFC';
-                    if(this.x < 0 || this.x > width) this.vx *= -1;
-                    if(this.y < 0 || this.y > height) this.vy *= -1;
-                } else if (currentState === 'algo') {
-                    const columns = 15; const colWidth = width / columns;
-                    const col = this.index % columns;
-                    this.targetX = col * colWidth + colWidth/2;
-                    const normalizedX = col / columns;
-                    this.targetY = height - (Math.pow(normalizedX, 1.5) * height * 0.7) - 40;
-                    this.x += (this.targetX - this.x) * 0.08;
-                    this.y += (this.targetY - this.y) * 0.08;
-                    this.color = '#00E5FF';
-                } else {
-                    this.x += this.vx * 0.3; this.y += this.vy * 0.3;
-                    this.color = 'rgba(143, 144, 166, 0.4)';
-                    if(this.x < 0) this.x = width; if(this.x > width) this.x = 0;
-                    if(this.y < 0) this.y = height; if(this.y > height) this.y = 0;
-                }
-            }
-            draw() {
-                ctx.fillStyle = this.color; ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
-            }
-        }
-
-        for (let i = 0; i < numParticles; i++) particles.push(new Particle());
+        const particles = Array.from({length: 120}, () => ({
+            x: Math.random() * width, y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2,
+            color: '#8F90A6', size: Math.random() * 2 + 1, index: Math.floor(Math.random()*1000)
+        }));
 
         function animate() {
             ctx.clearRect(0, 0, width, height);
@@ -434,13 +369,27 @@
                 ctx.beginPath(); ctx.strokeStyle = 'rgba(0, 229, 255, 0.15)'; ctx.lineWidth = 1;
                 for(let i=0; i<particles.length - 1; i++) {
                     if(Math.abs(particles[i].x - particles[i+1].x) < width/4) {
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[i+1].x, particles[i+1].y);
+                        ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[i+1].x, particles[i+1].y);
                     }
                 }
                 ctx.stroke();
             }
-            particles.forEach(p => { p.update(); p.draw(); });
+            particles.forEach((p, i) => {
+                if (currentState === 'chaos') {
+                    p.x += p.vx * 4 + (Math.random() - 0.5) * 6; p.y += p.vy * 4 + (Math.random() - 0.5) * 6;
+                    p.color = Math.random() > 0.4 ? '#FF5252' : '#FAFAFC';
+                    if(p.x < 0 || p.x > width) p.vx *= -1; if(p.y < 0 || p.y > height) p.vy *= -1;
+                } else if (currentState === 'algo') {
+                    const cols = 15; const colW = width / cols; const col = i % cols;
+                    const tx = col * colW + colW/2; const ty = height - (Math.pow(col/cols, 1.5) * height * 0.7) - 40;
+                    p.x += (tx - p.x) * 0.08; p.y += (ty - p.y) * 0.08; p.color = '#00E5FF';
+                } else {
+                    p.x += p.vx * 0.3; p.y += p.vy * 0.3; p.color = 'rgba(143, 144, 166, 0.4)';
+                    if(p.x < 0) p.x = width; if(p.x > width) p.x = 0;
+                    if(p.y < 0) p.y = height; if(p.y > height) p.y = 0;
+                }
+                ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+            });
             requestAnimationFrame(animate);
         }
         animate();
@@ -448,6 +397,115 @@
         document.querySelectorAll('.trigger').forEach(trigger => {
             trigger.addEventListener('mouseenter', (e) => currentState = e.target.getAttribute('data-state'));
             trigger.addEventListener('mouseleave', () => currentState = 'idle');
+        });
+
+// --- 3. TERMINAL ONBOARDING ENGINE (12 Шагов) ---
+        const terminalOverlay = document.getElementById('terminal-overlay');
+        const termOutput = document.getElementById('term-output');
+        const termInput = document.getElementById('term-input');
+        const termInputLine = document.getElementById('term-input-line');
+        let termState = { exam: '', current: 0, target: 0, weakness: '', name: '', email: '' };
+        let stepIndex = 0;
+        let isTyping = false;
+
+        const terminalSteps = [
+            /* Шаг 1 */ { sys: "Установка защищенного соединения... [OK]\nИнициализация протокола диагностики. Фокус.Код v2.4.\n\nSYS: Укажите тип целевого экзамена (ЕГЭ / ОГЭ / IELTS / Внутренний):" },
+            /* Шаг 2 */ { usr: 'exam' },
+            /* Шаг 3 */ { sys: "SYS: Цель зафиксирована. Укажите ваш текущий средний балл за пробники (0-100):" },
+            /* Шаг 4 */ { usr: 'current' },
+            /* Шаг 5 */ { sys: "SYS: Принято. Укажите желаемый (целевой) балл для поступления:" },
+            /* Шаг 6 */ { usr: 'target' },
+            /* Шаг 7 */ { sys: (d) => `SYS: Вычисление... Обнаружен разрыв в ${Math.max(0, d.target - d.current)} баллов.\nОпределите вашу главную уязвимость (Время / Незнание теории / Глупые ошибки):` },
+            /* Шаг 8 */ { usr: 'weakness' },
+            /* Шаг 9 */ { sys: (d) => `SYS: Анализ паттерна "${d.weakness}" завершен.\nДля создания персональной учетной записи введите ваше имя (ID пользователя):` },
+            /* Шаг 10*/ { usr: 'name' },
+            /* Шаг 11*/ { sys: (d) => `SYS: Профиль "${d.name}" инициализирован.\nКомпиляция матрицы приоритетов... [██████████] 100%\n\nДля получения зашифрованного маршрута подготовки введите ваш email:` },
+            /* Шаг 12*/ { usr: 'email' },
+            /* Финал */ { sys: "SYS: Данные успешно отправлены. Проверьте почтовый терминал.\nАлгоритм Фокус.Код активирован. До встречи на той стороне.\n\n> Нажмите [ESC] для выхода." }
+        ];
+        
+        function typeText(text, className, callback) {
+            isTyping = true;
+            termInputLine.style.display = 'none';
+            const span = document.createElement('span');
+            span.className = className;
+            termOutput.appendChild(span);
+            let i = 0;
+            function type() {
+                if (i < text.length) {
+                    span.textContent += text.charAt(i);
+                    i++;
+                    termOutput.scrollTop = termOutput.scrollHeight;
+                    setTimeout(type, 15); // Скорость печати
+                } else {
+                    termOutput.appendChild(document.createTextNode('\n'));
+                    isTyping = false;
+                    if (callback) callback();
+                }
+            }
+            type();
+        }
+
+        function nextStep() {
+            if (stepIndex >= terminalSteps.length) return;
+            const step = terminalSteps[stepIndex];
+
+            if (step.sys) {
+                const text = typeof step.sys === 'function' ? step.sys(termState) : step.sys;
+                typeText(text, 'term-sys', () => {
+                    stepIndex++;
+                    nextStep();
+                });
+            } else if (step.usr) {
+                termInputLine.style.display = 'flex';
+                termInput.value = '';
+                termInput.focus();
+                termOutput.scrollTop = termOutput.scrollHeight;
+            }
+        }
+
+        termInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && termInput.value.trim() !== '') {
+                const val = termInput.value.trim();
+                const step = terminalSteps[stepIndex];
+                
+                // Сохраняем в стейт
+                termState[step.usr] = val;
+                
+                // Печатаем ответ юзера
+                const usrSpan = document.createElement('span');
+                usrSpan.className = 'term-usr';
+                usrSpan.textContent = `USR:~$ ${val}\n\n`;
+                termOutput.appendChild(usrSpan);
+                
+                stepIndex++;
+                nextStep();
+            }
+        });
+
+        // Запуск терминала
+        document.querySelectorAll('.init-terminal').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.body.classList.add('terminal-active');
+                termOutput.innerHTML = '';
+                stepIndex = 0;
+                termState = { exam: '', current: 0, target: 0, weakness: '', email: '' };
+                setTimeout(nextStep, 600); // Небольшая задержка после блюра фона
+            });
+        });
+
+        // Выход по ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.body.classList.contains('terminal-active')) {
+                document.body.classList.remove('terminal-active');
+                termInput.blur();
+            }
+        });
+        
+        // Фокус инпута при клике на терминал
+        terminalOverlay.addEventListener('click', () => {
+            if (!isTyping) termInput.focus();
         });
     </script>
 </body>
